@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lưu, biên tập và sắp xếp các cặp nội dung gốc và bản dịch theo dự án.">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Sổ Song Ngữ</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./storage.js"></script>
+  <script defer src="./backup.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="brand-icon" viewBox="0 0 36 36">
+      <path fill="#b3a2ff" d="M13 11h16a6 6 0 0 1 6 6v9a6 6 0 0 1-4 5.65V35l-6.6-3H13a6 6 0 0 1-6-6v-9a6 6 0 0 1 6-6Z"/>
+      <path fill="#6543e5" stroke="white" stroke-width="1.6" d="M8 1h14a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H12l-8 4v-5.1A7 7 0 0 1 1 18V8a7 7 0 0 1 7-7Z"/>
+      <path fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" d="M9 10.3h12M9 15.8h8"/>
+    </symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="icon-saved" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e3f7ef"/><path d="m8 12 2.7 2.7 5.4-5.4"/></symbol>
+    <symbol id="icon-languages" viewBox="0 0 24 24"><path d="M2 6h12M8 3v3M5 9a15 15 0 0 0 6.5 6M12 6c-.9 5.2-4.6 9-9 11m10 4 4.5-11 4.5 11m-7.5-4h6"/></symbol>
+    <symbol id="icon-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m-3-11h.01m-.01 4h.01"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-openfolder" viewBox="0 0 24 24"><path d="M3 17V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2M3 17l3-6h15l-2 7a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4m-4 4v2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="icon-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></symbol>
+    <symbol id="icon-minimize" viewBox="0 0 24 24"><path d="M3 8h3a2 2 0 0 0 2-2V3m13 5h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m13-5h-3a2 2 0 0 0-2 2v3"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.4M3 12h.4M3 19h.4"/></symbol>
+    <symbol id="icon-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24"><path d="M21.4 11.4c0 4.7-4.2 8.4-9.4 8.4a11 11 0 0 1-4-.8L3 21l1.4-4.6a7.8 7.8 0 0 1-1.8-5C2.6 6.7 6.8 3 12 3s9.4 3.7 9.4 8.4Z"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 8 4-8 4-8-4zm-8 9 8 4 8-4m-16 5 8 4 8-4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m15.5 5.5 3 3M5 19l3.8-.8L19 8a2.1 2.1 0 0 0-3-3L5.8 15.2 5 19z"/></symbol>
+    <symbol id="icon-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 10h8m-8 4h8"/><rect x="8" y="3" width="8" height="4" rx="1"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+    <symbol id="icon-first" viewBox="0 0 24 24"><path d="M5 5h14m-7 14V9m-4 4 4-4 4 4"/></symbol>
+    <symbol id="icon-last" viewBox="0 0 24 24"><path d="M5 19h14m-7-14v10m-4-4 4 4 4-4"/></symbol>
+    <symbol id="icon-position" viewBox="0 0 24 24"><path d="M4 6h10M4 12h8m-8 6h10m4-9v10m-3-3 3 3 3-3"/></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 3v6h7V3M7 21v-7h10v7"/></symbol>
+    <symbol id="notebook" viewBox="0 0 340 208">
+      <defs>
+        <linearGradient id="cover" x1="0" y1="0" x2=".9" y2="1">
+          <stop stop-color="#ab92ff"/><stop offset="1" stop-color="#7146db"/>
+        </linearGradient>
+        <linearGradient id="paper" x1=".35" y1=".3" x2=".9" y2="1">
+          <stop stop-color="#fff"/><stop offset="1" stop-color="#f1ecff"/>
+        </linearGradient>
+        <linearGradient id="bubble" x1=".25" y1="0" x2=".8" y2="1">
+          <stop stop-color="#906dff"/><stop offset="1" stop-color="#5d35de"/>
+        </linearGradient>
+        <linearGradient id="mint" x1=".25" y1="0" x2=".75" y2="1">
+          <stop stop-color="#82e8d3"/><stop offset="1" stop-color="#2ab7a3"/>
+        </linearGradient>
+        <path id="star" d="M0-10Q1-1 9 0 1 1 0 10-1 1-9 0-1-1 0-10Z"/>
+        <g id="ring">
+          <circle cx="0" cy="6" r="4.8" fill="#ccc2f4"/>
+          <rect x="-2.7" y="-8" width="5.4" height="16" rx="2.7" fill="#59468d"/>
+          <path d="M-1-5v9" stroke="#a598cb" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <ellipse cx="171" cy="184" rx="111" ry="8" fill="#f2effe"/>
+      <path d="M43 144c-31-33 19-53 24-26 4 22-46 15-36-20 7-24 40-33 71-29m151 70c57-7 60-34 47-39-21-8-18 36 21 13" fill="none" stroke="#cfc2fc" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 6"/>
+      <g transform="rotate(-9 164 106)">
+        <rect x="109" y="37" width="125" height="148" rx="12" fill="#5839b7"/>
+        <rect x="107" y="33" width="125" height="148" rx="12" fill="url(#cover)"/>
+        <rect x="111" y="31" width="114" height="144" rx="9" fill="#e7dffd" stroke="#b8a5f8" stroke-width="1.5"/>
+        <rect x="109" y="26" width="114" height="144" rx="9" fill="url(#paper)" stroke="#c3b2f7" stroke-width="1.5"/>
+        <g transform="translate(127 26)">
+          <use href="#ring"/><use href="#ring" x="19"/><use href="#ring" x="38"/><use href="#ring" x="57"/><use href="#ring" x="76"/>
+        </g>
+        <path d="M127 57h41" stroke="#a389f7" stroke-width="6" stroke-linecap="round"/>
+        <path d="M127 76h77m-77 13h65m-65 13h77m-77 13h45m-45 13h72m-72 13h53" stroke="#dbd2f8" stroke-width="4" stroke-linecap="round"/>
+        <path d="M133 170v20l8-5 8 5v-20" fill="#ffb041"/>
+      </g>
+      <g transform="translate(55 56) rotate(-8 40 30)">
+        <path d="M16 4h45a16 16 0 0 1 16 16v29a16 16 0 0 1-16 16h-3v14L40 65H16A16 16 0 0 1 0 49V20A16 16 0 0 1 16 4" fill="#5428bd"/>
+        <path d="M16 0h45a16 16 0 0 1 16 16v29a16 16 0 0 1-16 16h-3v14L40 61H16A16 16 0 0 1 0 45V16A16 16 0 0 1 16 0" fill="url(#bubble)"/>
+        <path d="M25 46 36.5 16h4L52 46M29 37h19" fill="none" stroke="#fff" stroke-width="5.8" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M7 17q0-11 11-11" fill="none" stroke="#b29dff" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(198 40) rotate(10 36 27)">
+        <path d="M14 3h40a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H31L15 69V57A14 14 0 0 1 0 43V17A14 14 0 0 1 14 3Z" fill="#219b8b"/>
+        <path d="M14 0h40a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H31L15 66V54A14 14 0 0 1 0 40V14A14 14 0 0 1 14 0Z" fill="url(#mint)"/>
+        <path d="M33.5 12v5M19 19h30m-6 1q-3 16-23 23m5-23q4 16 23 23" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(188 168) rotate(-38)">
+        <path d="M0 0 19-9v18Z" fill="#ffd5a4"/><path d="M0 0 7-3v6Z" fill="#4b347b"/>
+        <path d="M19-9h66V9H19Z" fill="#ffb239"/>
+        <path d="M19-9h66v6H19Z" fill="#ffdb76"/><path d="M19 4h66v5H19Z" fill="#ed8b35"/>
+        <path d="M84-9h10q5 0 5 5v8q0 5-5 5H84Z" fill="#ff8895"/><path d="M82-9h6V9h-6Z" fill="#6a559b"/>
+      </g>
+      <use href="#star" x="72" y="33" fill="#ffb333"/>
+      <use href="#star" x="285" y="61" fill="#9e80fe"/>
+      <use href="#star" x="99" y="157" fill="#ab90ff"/>
+      <use href="#star" x="267" y="163" fill="#ffbd47"/>
+      <circle cx="41" cy="66" r="3.8" fill="#83ddcb"/><circle cx="251" cy="22" r="3.5" fill="#cfbaff"/>
+      <circle cx="77" cy="133" r="2.7" fill="#ffca71"/><circle cx="286" cy="141" r="3.2" fill="#a9e7d8"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-start">
+      <div class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#brand-icon"></use></svg>Sổ Song Ngữ</div>
+      <button class="icon-button" id="sidebar-toggle" type="button" data-action="toggle-sidebar" aria-label="Ẩn danh sách dự án" aria-controls="sidebar" aria-expanded="true" title="Danh sách dự án"><svg class="icon" aria-hidden="true"><use href="#icon-sidebar"></use></svg></button>
+    </div>
+    <div id="search-slot">
+      <div class="search-control" id="search-control" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+        <input type="search" id="post-search" placeholder="Tìm nội dung hoặc số post" aria-label="Tìm nội dung hoặc số post" aria-keyshortcuts="/" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+        <button class="icon-button" id="clear-search" type="button" data-action="clear-search" aria-label="Xóa từ khóa" hidden><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </div>
+    </div>
+    <div class="save-tools">
+      <svg class="icon saved-icon" aria-hidden="true"><use href="#icon-saved"></use></svg>
+      <span id="save-status" class="save-status" role="status" data-tone="saving">Đang mở dữ liệu…</span>
+      <button class="button save-button" type="button" data-action="save" aria-label="Lưu ngay" disabled><svg class="icon" aria-hidden="true"><use href="#icon-save"></use></svg><span>Lưu ngay</span></button>
+    </div>
+    <button class="button button-primary" id="quick-add" type="button" data-action="add-post" aria-label="Thêm post" title="Thêm post" hidden><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span>Thêm post</span></button>
+  </header>
+
+  <button class="sidebar-scrim" id="sidebar-scrim" type="button" data-action="close-sidebar" tabindex="-1" aria-label="Đóng danh sách dự án" hidden></button>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-labelledby="projects-label">
+      <section class="projects-section">
+        <div class="aside-heading">
+          <h2 id="projects-label">Dự án của bạn</h2>
+          <span id="project-count" class="count" hidden></span>
+          <button class="icon-button sidebar-close" id="sidebar-close" type="button" data-action="close-sidebar" aria-label="Đóng danh sách dự án"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+        </div>
+        <nav id="projects" class="project-list" aria-label="Danh sách dự án"></nav>
+        <button class="button new-project" type="button" data-action="create-project" disabled><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Tạo dự án</button>
+      </section>
+      <section class="data-section" aria-labelledby="data-label">
+        <h2 id="data-label">Dữ liệu</h2>
+        <button class="nav-action" type="button" data-action="trash" disabled><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg><span>Thùng rác</span><span id="trash-count" class="count" hidden></span></button>
+        <button class="nav-action" type="button" data-action="export" disabled><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>Xuất dữ liệu</button>
+        <button class="nav-action" type="button" data-action="import" disabled><svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>Mở file sao lưu</button>
+        <input id="backup-input" type="file" accept=".json,application/json" hidden>
+        <p class="local-note"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>Dữ liệu lưu trên trình duyệt này</p>
+      </section>
+    </aside>
+
+    <main class="workspace" id="workspace" aria-busy="true">
+      <section id="initial-screen" class="empty-card">
+        <h1>Đang mở dữ liệu</h1>
+        <p>Đang đọc các dự án đã lưu…</p>
+        <noscript><p>Hãy bật JavaScript trong trình duyệt để mở Sổ Song Ngữ.</p></noscript>
+      </section>
+      <section id="welcome" class="empty-card welcome-card" hidden>
+        <svg class="notebook" viewBox="0 0 340 208" aria-hidden="true"><use href="#notebook"></use></svg>
+        <h1>Tạo dự án đầu tiên</h1>
+        <p>Lưu bản gốc và bản dịch trong cùng một post để dễ tìm và chỉnh sửa.</p>
+        <div class="welcome-actions">
+          <button class="button button-primary" type="button" data-action="create-project"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Tạo dự án</button>
+          <button class="button" type="button" data-action="import"><svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>Mở file sao lưu</button>
+        </div>
+      </section>
+
+      <section id="project-screen" hidden>
+        <header class="workspace-heading">
+          <div class="project-heading-text project-actions">
+            <h1 id="project-title" tabindex="-1"></h1>
+            <p id="post-count" class="visually-hidden"></p>
+            <details class="project-menu action-menu">
+              <summary class="icon-button" aria-label="Tùy chọn dự án" title="Tùy chọn dự án"><svg class="icon" aria-hidden="true"><use href="#icon-more"></use></svg></summary>
+              <div class="menu-panel">
+              <button type="button" data-action="rename-project"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Đổi tên dự án</button>
+              <button type="button" data-action="delete-project"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>Xóa dự án</button>
+              </div>
+            </details>
+          </div>
+          <div class="project-actions">
+            <button class="button full-entry" id="enter-full-view" type="button" data-action="enter-full-view" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="icon" aria-hidden="true"><use href="#icon-maximize"></use></svg><span>Toàn màn hình</span></button>
+            <button class="button button-primary" type="button" data-action="add-post" id="add-post"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Thêm post</button>
+          </div>
+        </header>
+        <div class="full-toolbar" id="full-toolbar" hidden>
+          <div class="full-toolbar-line" id="full-toolbar-line">
+            <span class="full-project" id="full-project"></span>
+            <button class="button" id="exit-full-view" type="button" data-action="exit-full-view" aria-label="Thoát toàn màn hình"><svg class="icon" aria-hidden="true"><use href="#icon-minimize"></use></svg><span>Thoát toàn màn hình</span></button>
+          </div>
+          <div id="full-tools-slot"><div id="full-search-slot"></div></div>
+        </div>
+        <div id="tools-slot" class="tools-slot">
+          <div class="post-tools" id="post-tools" aria-label="Tìm và lọc post">
+            <div class="segments filters" role="group" aria-label="Lọc theo trạng thái">
+              <button type="button" data-action="filter-posts" data-filter="all" aria-pressed="true">Tất cả <span id="filter-all">0</span></button>
+              <button type="button" data-action="filter-posts" data-filter="unused" aria-pressed="false">Chưa dùng <span id="filter-unused">0</span></button>
+              <button type="button" data-action="filter-posts" data-filter="used" aria-pressed="false">Đã dùng <span id="filter-used">0</span></button>
+            </div>
+            <div class="view-tools">
+              <button class="button bulk-translation" id="toggle-all-translations" type="button" data-action="toggle-all-translations"><svg class="icon" aria-hidden="true"><use href="#icon-languages"></use></svg><span>Hiện bản dịch</span></button>
+              <div class="segments layout-options" role="group" aria-label="Bố cục đọc">
+                <button type="button" data-action="change-layout" data-layout="list" aria-label="Danh sách một cột" title="Danh sách một cột" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg></button>
+                <button type="button" data-action="change-layout" data-layout="columns" aria-label="Song ngữ hai cột" title="Song ngữ hai cột" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-columns"></use></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="project-feed">
+          <div id="post-list" class="post-list" role="region" aria-label="Kho post"></div>
+          <div id="empty-project" class="empty-card compact-empty" hidden>
+            <svg class="notebook" viewBox="0 0 340 208" aria-hidden="true"><use href="#notebook"></use></svg>
+            <h2>Dự án chưa có post</h2>
+            <p>Thêm nội dung gốc và bản dịch đầu tiên của bạn.</p>
+            <button class="button button-primary" type="button" data-action="add-post"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Thêm post đầu tiên</button>
+          </div>
+          <div id="no-matches" class="empty-card compact-empty" hidden>
+            <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></div>
+            <h2>Không tìm thấy post</h2>
+            <button class="button" type="button" data-action="reset-filters">Xóa bộ lọc</button>
+          </div>
+        </div>
+      </section>
+      <section id="orphan-drafts" class="orphan-panel" aria-labelledby="orphan-title" hidden>
+        <h2 id="orphan-title">Nội dung chưa lưu</h2>
+        <p>Post đã được chuyển vào Thùng rác ở tab khác. Bạn có thể sao chép phần đang sửa hoặc khôi phục post rồi bấm Lưu ngay.</p>
+        <div id="orphan-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="notification" class="notification" hidden>
+    <span id="notice-text" role="status"></span>
+    <button id="notice-undo" class="button button-small" type="button" data-action="undo" hidden>Hoàn tác</button>
+    <button class="icon-button notice-close" type="button" data-action="dismiss-notice" aria-label="Đóng thông báo"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+  </div>
+  <div id="copy-announcement" class="visually-hidden" role="status"></div>
+
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="action-form" novalidate>
+      <div class="dialog-heading">
+        <h2 id="form-title"></h2>
+        <button class="icon-button" type="button" data-action="close-form" aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </div>
+      <p id="form-description" class="dialog-description" hidden></p>
+      <div id="form-field" class="form-field" hidden>
+        <label id="form-label" for="form-input"></label>
+        <input id="form-input" type="text" aria-describedby="form-description form-error" autocomplete="off">
+      </div>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-action="close-form" id="form-cancel">Hủy</button>
+        <button class="button button-primary" type="submit" id="form-confirm"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="trash-dialog" class="trash-dialog" aria-labelledby="trash-title">
+    <div class="dialog-heading">
+      <h2 id="trash-title">Thùng rác</h2>
+      <button class="icon-button" type="button" data-action="close-trash" aria-label="Đóng Thùng rác"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+    </div>
+    <p id="trash-summary" class="dialog-description"></p>
+    <p id="trash-error" class="form-error" role="alert" hidden></p>
+    <div id="trash-list" class="trash-list"></div>
+  </dialog>
+
+  <template id="post-template">
+    <article class="post-card" tabindex="-1">
+      <header class="post-bar">
+        <div class="post-identity">
+          <svg class="icon" aria-hidden="true"><use href="#icon-note"></use></svg>
+          <h2 class="post-number"></h2>
+          <span class="pair-status">Đang sửa</span>
+        </div>
+        <div class="post-actions">
+          <button class="used-button" type="button" data-action="toggle-used" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span>Đánh dấu đã dùng</span></button>
+          <details class="post-menu action-menu">
+            <summary class="icon-button" aria-label="Tùy chọn post" title="Tùy chọn post"><svg class="icon" aria-hidden="true"><use href="#icon-more"></use></svg></summary>
+            <div class="menu-panel">
+              <button type="button" data-action="edit-pair"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Sửa cả hai nội dung</button>
+              <button type="button" data-action="move-to"><svg class="icon" aria-hidden="true"><use href="#icon-position"></use></svg>Chuyển đến vị trí…</button>
+              <button type="button" data-action="move-up"><svg class="icon" aria-hidden="true"><use href="#icon-up"></use></svg>Lên một vị trí</button>
+              <button type="button" data-action="move-down"><svg class="icon" aria-hidden="true"><use href="#icon-down"></use></svg>Xuống một vị trí</button>
+              <button type="button" data-action="move-first"><svg class="icon" aria-hidden="true"><use href="#icon-first"></use></svg>Đưa lên đầu</button>
+              <button type="button" data-action="move-last"><svg class="icon" aria-hidden="true"><use href="#icon-last"></use></svg>Đưa xuống cuối</button>
+              <button type="button" data-action="delete-post"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>Xóa post</button>
+            </div>
+          </details>
+        </div>
+      </header>
+      <div class="editors"></div>
+      <div class="pair-actions">
+        <span class="key-hint" aria-hidden="true"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+        <button class="button button-primary button-small" type="button" data-action="finish-pair"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Xong</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="editor-template">
+    <div class="editor">
+      <label class="editor-label"></label>
+      <p class="post-text" dir="auto" tabindex="-1"></p>
+      <textarea spellcheck="false" dir="auto" hidden></textarea>
+      <div class="editor-actions">
+        <button class="post-link translation-toggle" type="button" data-action="toggle-translation" aria-expanded="false" aria-label="Hiện bản dịch" title="Hiện bản dịch"><svg class="icon" aria-hidden="true"><use href="#icon-message"></use></svg><span class="translation-marker" aria-hidden="true"></span></button>
+        <button class="post-link" type="button" data-action="copy"><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><span>Sao chép</span></button>
+        <button class="post-link" type="button" data-action="paste" hidden><svg class="icon" aria-hidden="true"><use href="#icon-paste"></use></svg><span>Dán</span></button>
+        <button class="post-link" type="button" data-action="toggle-sound-tags" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-sound"></use></svg><span>Sound tag</span></button>
+        <button class="post-link" type="button" data-action="edit-field"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg><span>Sửa</span></button>
+      </div>
+      <div class="sound-tags" role="group" aria-label="Chọn sound tag" hidden>
+        <div class="sound-tag-toolbar">
+          <p class="sound-tag-hint">Đặt con trỏ rồi chọn tag.</p>
+          <button type="button" class="post-link" data-action="undo-tag-removal" hidden>Hoàn tác</button>
+          <button type="button" class="post-link" data-action="clear-sound-tags" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg><span>Xóa Sound tag</span>
+          </button>
+        </div>
+        <div class="inserted-tags" role="group" aria-label="Xóa từng Sound tag theo thứ tự trong câu" hidden></div>
+        <div class="sound-tag-list"></div>
+      </div>
+    </div>
+  </template>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.documentElement.hasAttribute("data-app-started")) return;
+      document.getElementById("workspace").setAttribute("aria-busy", "false");
+      const screen = document.getElementById("initial-screen");
+      screen.querySelector("h1").textContent = "Không tải được ứng dụng";
+      screen.querySelector("p").textContent = "Hãy giữ index.html, styles.css, storage.js, backup.js và app.js trong cùng thư mục rồi tải lại trang.";
+      const status = document.getElementById("save-status");
+      status.dataset.tone = "error";
+      status.textContent = "Lỗi tải ứng dụng";
+    }, { once: true });
+  </script>
+</body>
+</html>
+
